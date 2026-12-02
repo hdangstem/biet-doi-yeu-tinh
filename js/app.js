@@ -9,7 +9,7 @@
     get: function (k, d) { try { var v = localStorage.getItem('bdyt.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem('bdyt.' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
   };
-  var settings = Object.assign({ mode: 'keyboard', head: 'left', speed: 600, stars: true, preview: false, voice: true, volume: 0.7, bell: false, music: true, musicVol: 0.5, motion: 'full', camStyle: 'row' }, store.get('settings', {}));
+  var settings = Object.assign({ mode: 'keyboard', head: 'left', speed: 600, stars: true, preview: false, voice: true, volume: 0.7, bell: false, music: true, musicVol: 0.5, motion: 'full', camStyle: 'row', autoFs: true }, store.get('settings', {}));
   var reducedMotion = function () {
     return settings.motion === 'calm' || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };
@@ -26,11 +26,54 @@
   }
 
   // ---------- Co giãn sân khấu ----------
+  // Sân khấu cơ sở 1920×1080. Màn hình khác tỉ lệ 16:9 (màn cảm ứng 16:10, 4:3, siêu rộng) thì nới chiều
+  // rộng hoặc chiều cao của sân khấu cho khớp tỉ lệ (không viền đen), rồi co giãn vừa khít cửa sổ.
+  var STAGE = { w: 1920, h: 1080 };
   function fit() {
-    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    $('stage').style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (!vw || !vh) return;
+    var a = Math.max(4 / 3, Math.min(21 / 9, vw / vh));
+    var w = a >= 16 / 9 ? Math.round(1080 * a) : 1920;
+    var h = a >= 16 / 9 ? 1080 : Math.round(1920 / a);
+    var st = $('stage');
+    var changed = w !== STAGE.w || h !== STAGE.h;
+    STAGE.w = w; STAGE.h = h;
+    st.style.width = w + 'px'; st.style.height = h + 'px';
+    st.style.setProperty('--sh', h + 'px');
+    var s = Math.min(vw / w, vh / h);
+    st.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    if (changed) onStageResize();
   }
-  window.addEventListener('resize', fit); fit();
+  function onStageResize() {
+    if (!G || !G.level) return;
+    fitBoard();
+    renderStrip();
+  }
+  var fitQueued = false;
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(function () { fitQueued = false; fit(); });
+  }
+  ['resize', 'orientationchange', 'pageshow'].forEach(function (t) { window.addEventListener(t, queueFit); });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) { document.addEventListener(t, queueFit); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', queueFit);
+  if (window.ResizeObserver) new ResizeObserver(queueFit).observe(document.documentElement);
+
+  // ---------- Toàn màn hình ----------
+  function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function enterFullscreen() {
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req || isFullscreen()) return;
+    try { var p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (e) { /* bỏ qua */ }
+  }
+  function toggleFullscreen() {
+    if (!isFullscreen()) { enterFullscreen(); return; }
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (ex) { try { var p = ex.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) { /* bỏ qua */ } }
+  }
 
   // ---------- Tuyết rơi ----------
   (function makeSnow() {
@@ -40,7 +83,7 @@
       f.className = 'flake';
       var sz = 4 + Math.random() * 10;
       f.style.width = f.style.height = sz + 'px';
-      f.style.left = (Math.random() * 1920) + 'px';
+      f.style.left = (Math.random() * 100) + '%';
       f.style.opacity = 0.5 + Math.random() * 0.5;
       f.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
       f.style.animationDuration = (8 + Math.random() * 10) + 's';
@@ -84,7 +127,7 @@
       }).join('');
     }).join('<br>');
   })();
-  $('btn-start').onclick = function () { Sfx.unlock(); Sfx.bell(); openMap(); };
+  $('btn-start').onclick = function () { Sfx.unlock(); Sfx.bell(); if (settings.autoFs) enterFullscreen(); openMap(); };
   // Âm thanh chỉ mở được sau thao tác đầu tiên của người dùng (chính sách trình duyệt)
   ['keydown', 'pointerdown'].forEach(function (t) {
     document.addEventListener(t, function () { Sfx.unlock(); updateMusic(); }, { once: true });
@@ -192,6 +235,19 @@
     sleighEl.querySelector('.hop').style.cssText = 'position:absolute;left:0;width:100%;height:' + hopH + '%;top:' + ((100 - hopH) / 2 + 4) + '%';
     boardEl.appendChild(sleighEl);
     resetSleigh();
+    fitBoard();
+  }
+  // Bàn cờ dựng theo kích thước cơ sở (tối đa 1700×680), rồi phóng to/thu nhỏ bằng transform cho vừa
+  // khoảng giữa bảng thẻ cảm ứng (trái) và nút chạy (phải) — kích thước sân khấu thay đổi theo màn hình.
+  function fitBoard() {
+    if (!G.level || !boardEl) return;
+    var wrap = $('board-wrap');
+    var W = G.cell * G.level.grid.cols, H = G.cell * G.level.grid.rows;
+    var side = 2 * 450; // bảng thẻ + nút chạy hai bên
+    var availW = Math.max(400, (wrap.clientWidth || STAGE.w) - side);
+    var availH = Math.max(300, (wrap.clientHeight || 712) - 40);
+    var k = Math.min(availW / W, availH / H, 1.6);
+    boardEl.style.transform = 'scale(' + k.toFixed(4) + ')';
   }
   function place(el, c, r, scale) {
     var s = scale || 1;
@@ -346,6 +402,7 @@
     renderStripInto(currentEntries(), slotsEl, $('strip'), G.level.maxElves, cardEls, settings.head === 'left', $('strip-head'), $('strip-dir'), $('strip-lock'));
     $('strip').classList.toggle('locked', !!G.lockedRow);
     updatePreview();
+    updateTouchUI();
   }
   function cardElAt(i) {
     var entries = currentEntries();
@@ -595,6 +652,7 @@
     // Tan băng: dải thẻ trở lại trực tiếp để cả lớp sửa hàng
     G.lockedRow = null;
     G.state = 'edit';
+    updateTouchUI();
     Sfx.thaw();
     if (settings.mode === 'keyboard') {
       // giữ nguyên các thẻ (để bé nối thêm), nhưng thẻ lỗi vẫn nháy
@@ -662,7 +720,7 @@
       var sz = 10 + Math.random() * 18;
       d.style.width = d.style.height = sz + 'px';
       d.style.background = cols[i % cols.length];
-      d.style.left = '960px'; d.style.top = '540px';
+      d.style.left = (STAGE.w / 2) + 'px'; d.style.top = (STAGE.h / 2) + 'px';
       stage.appendChild(d);
       var ang = Math.random() * Math.PI * 2, dist = 300 + Math.random() * 700;
       d.animate([
@@ -767,6 +825,7 @@
     $('mode-dot').classList.toggle('live', !!live);
     $('mode-ind').classList.toggle('raise', raiseMode());
     $('btn-undo').classList.toggle('hidden', !editableRow());
+    updateTouchUI();
   }
   function setMode(mode) {
     settings.mode = mode; saveSettings();
@@ -827,6 +886,7 @@
     $('set-music').value = settings.music ? '1' : '0';
     $('set-music-vol').value = settings.musicVol;
     $('set-motion').value = settings.motion;
+    $('set-autofs').value = settings.autoFs ? '1' : '0';
     $('music-note').textContent = settings.music && settings.bell ? '(tự tắt khi đang bật nghe chuông)' : '';
     if (window.Bell) {
       $('set-bell').value = settings.bell ? '1' : '0';
@@ -842,6 +902,8 @@
     if (!p.classList.contains('hidden')) syncPanel();
   }
   $('panel-close').onclick = togglePanel;
+  $('btn-fs').onclick = toggleFullscreen;
+  $('set-autofs').onchange = function () { settings.autoFs = this.value === '1'; saveSettings(); };
   $('set-mode').onchange = function () { setMode(this.value); };
   $('set-camstyle').onchange = function () { setCamStyle(this.value); };
   $('set-head').onchange = function () { settings.head = this.value; saveSettings(); if (window.CameraCtl) CameraCtl.setHead(settings.head); renderStrip(); };
@@ -891,11 +953,15 @@
   // ---------- Nút bấm ----------
   $('btn-reset').onclick = resetCar;
   $('btn-undo').onclick = kbPop;
+  $('btn-clear').onclick = kbClear;
+  $('btn-hint').onclick = toggleHint;
+  $('btn-go').onclick = function () { Sfx.unlock(); goAction(); };
   $('btn-map').onclick = openMap;
   $('btn-map2').onclick = openMap;
   $('btn-retry').onclick = resetCar;
   $('btn-next').onclick = function () { var n = nextLevelId(); if (n) startLevel(n); };
-  $('mode-ind').onclick = function () { setMode(settings.mode === 'camera' ? 'keyboard' : 'camera'); };
+  // Đổi bàn phím ⇄ camera: nút của cô — phải giữ (bé chạm nhầm không đổi chế độ)
+  holdButton($('mode-ind'), function () { setMode(settings.mode === 'camera' ? 'keyboard' : 'camera'); }, 'Giữ nút để đổi bàn phím ⇄ camera');
 
   // Hành động "chạy" dùng chung cho phím Space và tiếng chuông
   function goAction() {
@@ -988,7 +1054,70 @@
     }
   });
 
+  // ---------- Nút cảm ứng ----------
+  // Bảng thẻ: chạm = thêm thẻ (giống phím mũi tên / O)
+  var padBtns = Array.prototype.slice.call(document.querySelectorAll('.pad-btn'));
+  padBtns.forEach(function (b) {
+    var card = b.dataset.card;
+    b.innerHTML = ICONS[card] || '';
+    b.style.borderColor = (CSTYLE[card] || {}).color || '#ccc';
+    b.onclick = function () {
+      Sfx.unlock(); kbAdd(card);
+      b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');
+      setTimeout(function () { b.classList.remove('tap'); }, 120);
+    };
+  });
+  $('btn-go').innerHTML = '<svg viewBox="0 0 100 100"><path d="M18 8 L92 50 L18 92 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/></svg>';
+  $('btn-hint').innerHTML = S.hoof;
+  /** Hiện/ẩn và làm mờ nút cảm ứng theo chế độ nhập, thẻ của màn, trạng thái chạy. */
+  function updateTouchUI() {
+    if (!G || !G.level || !padBtns) return;
+    var kb = settings.mode === 'keyboard';
+    $('pad').classList.toggle('hidden', !kb);
+    $('pad').classList.toggle('busy', G.state !== 'edit');
+    padBtns.forEach(function (b) {
+      var allowed = !G.level.allowedCards || G.level.allowedCards.indexOf(b.dataset.card) >= 0;
+      b.classList.toggle('off', !allowed);
+    });
+    $('btn-go').classList.toggle('busy', G.state === 'running');
+    $('btn-clear').classList.toggle('hidden', !editableRow());
+  }
+  /** Nút của cô: phải giữ ~1 giây mới chạy (bé chạm nhầm thì chỉ hiện nhắc). Chuột: nhấn giữ tương tự. */
+  function holdButton(el, action, tip) {
+    var HOLD_MS = 900, t0 = 0, raf = 0, fired = false;
+    function stop() { cancelAnimationFrame(raf); raf = 0; el.classList.remove('holding'); el.style.removeProperty('--hold'); }
+    function tick() {
+      var p = Math.min(1, (performance.now() - t0) / HOLD_MS);
+      el.style.setProperty('--hold', p.toFixed(3));
+      if (p >= 1) { fired = true; stop(); Sfx.pop(); action(); return; }
+      raf = requestAnimationFrame(tick);
+    }
+    el.addEventListener('pointerdown', function (ev) {
+      if (ev.button > 0) return;
+      ev.preventDefault();
+      fired = false; t0 = performance.now(); el.classList.add('holding');
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { /* bỏ qua */ }
+      raf = requestAnimationFrame(tick);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
+      el.addEventListener(t, function () {
+        if (!raf) return;
+        stop();
+        if (!fired && t === 'pointerup') toast(tip);
+      });
+    });
+  }
+  document.querySelectorAll('.gear-btn').forEach(function (b) {
+    holdButton(b, function () { if ($('panel').classList.contains('hidden')) togglePanel(); }, 'Giữ nút ⚙ để mở Phòng Bà Noel');
+  });
+  document.querySelectorAll('.fs-btn').forEach(function (b) { b.onclick = toggleFullscreen; });
+  // Chạm giữ trên màn cảm ứng không mở menu chuột phải (trừ ô nhập trong Phòng Bà Noel)
+  document.addEventListener('contextmenu', function (ev) {
+    if (!(ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName))) ev.preventDefault();
+  });
+
   // Khởi động
+  fit();
   show('intro');
   if (settings.bell) setBell(true);
   if (settings.mode === 'camera' && window.CameraCtl) {

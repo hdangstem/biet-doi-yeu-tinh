@@ -14,16 +14,18 @@ html, body {
   background: #0f1f36;
   font-family: "Baloo 2", "Nunito", "Segoe UI", system-ui, sans-serif;
   color: var(--navy);
-  user-select: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none; /* màn hình cảm ứng: không cuộn/phóng to cả trang, không chạm-đúp phóng to */
 }
-button { font-family: inherit; cursor: pointer; }
+button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 svg { display: block; width: 100%; height: 100%; }
 #stage img, .panel img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; pointer-events: none; }
 
-/* ---- Sân khấu 1920×1080, co giãn vừa cửa sổ ---- */
+/* ---- Sân khấu: 1920×1080 cơ sở; JS (fit) nới chiều rộng/cao theo tỉ lệ màn hình rồi co giãn vừa cửa sổ ---- */
 #stage {
   position: absolute; left: 50%; top: 50%;
-  width: 1920px; height: 1080px;
+  width: 1920px; height: 1080px; --sh: 1080px;
   transform-origin: center center;
   background: linear-gradient(180deg, var(--sky) 0%, var(--snow) 55%);
   overflow: hidden;
@@ -40,7 +42,7 @@ svg { display: block; width: 100%; height: 100%; }
   animation: fall linear infinite;
 }
 @keyframes fall {
-  to { transform: translate(var(--drift), 1120px); }
+  to { transform: translate(var(--drift), calc(var(--sh) + 40px)); }
 }
 
 /* ---- Màn mở đầu ---- */
@@ -112,11 +114,11 @@ svg { display: block; width: 100%; height: 100%; }
 }
 
 .board-wrap {
-  position: absolute; left: 0; right: 0; top: 100px; height: 712px;
+  position: absolute; left: 0; right: 0; top: 100px; bottom: 268px;
   display: flex; align-items: center; justify-content: center;
 }
 .board {
-  position: relative; background: var(--snow); border-radius: 26px; overflow: visible;
+  position: relative; flex: none; transform-origin: center center; background: var(--snow); border-radius: 26px; overflow: visible;
   box-shadow: 0 0 0 10px var(--ice), 0 18px 40px rgba(29, 53, 87, .18);
 }
 .cell { position: absolute; background: url(../assets/game/ground.png) center / 100% 100% no-repeat; }
@@ -232,7 +234,7 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* ---- Phòng Bà Noel (cài đặt giáo viên) ---- */
 .panel {
-  position: absolute; inset: 60px 260px; z-index: 50; background: #fff; border-radius: 40px;
+  position: absolute; inset: 60px 260px; touch-action: pan-y; overscroll-behavior: contain; z-index: 50; background: #fff; border-radius: 40px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .4); padding: 40px 60px; overflow: auto; font-size: 28px;
 }
 .panel h2 { margin: 0 0 20px; font-size: 52px; color: var(--red); }
@@ -241,7 +243,9 @@ svg { display: block; width: 100%; height: 100%; }
 .panel select, .panel input[type=range], .panel button.small { font-size: 26px; font-family: inherit; padding: 6px 14px; border-radius: 14px; border: 3px solid var(--ice); background: #fff; }
 .panel .keys { columns: 2; font-size: 24px; margin-top: 16px; }
 .panel .keys b { display: inline-block; min-width: 140px; }
-.panel .close { position: absolute; right: 30px; top: 26px; }
+.panel .close { position: absolute; right: 30px; top: 26px; font-size: 34px; padding: 14px 30px; }
+.panel select, .panel button.small { min-height: 60px; }
+.panel input[type=range] { min-height: 50px; min-width: 260px; }
 
 /* ---- Hiệu chỉnh camera ---- */
 #scr-calib { z-index: 40; background: #0f1f36; color: #fff; }
@@ -324,7 +328,7 @@ svg { display: block; width: 100%; height: 100%; }
 .region { animation: slide-in .5s cubic-bezier(.2, 1.3, .5, 1) both; z-index: 1; }
 @keyframes slide-in { from { transform: translateX(-80px); opacity: 0; } }
 .node { transition: transform .15s; }
-.node:hover { transform: scale(1.1) rotate(-3deg); }
+@media (hover: hover) { .node:hover { transform: scale(1.1) rotate(-3deg); } }
 .node:active { transform: scale(.92); }
 
 /* ---- Bàn cờ: ô hiện ra lần lượt ---- */
@@ -375,7 +379,7 @@ svg { display: block; width: 100%; height: 100%; }
 .bubble.on .av { animation: talk .5s ease-in-out 6 alternate; transform-origin: 50% 90%; }
 @keyframes talk { from { transform: rotate(-6deg) scale(1); } to { transform: rotate(6deg) scale(1.08, .95); } }
 .top-btn, .win-btns button { transition: transform .12s; }
-.win-btns button:hover, .top-btn:hover { transform: scale(1.06); }
+@media (hover: hover) { .win-btns button:hover, .top-btn:hover { transform: scale(1.06); } }
 .top-btn:active, .win-btns button:active { transform: scale(.9); }
 .win-stars .s { animation: star-in .6s cubic-bezier(.2, 1.8, .5, 1) both; }
 @keyframes star-in { from { transform: scale(0) rotate(-180deg); } 70% { transform: scale(1.25) rotate(10deg); } }
@@ -387,7 +391,7 @@ svg { display: block; width: 100%; height: 100%; }
 #stage.calm .tile, #stage.calm .deco, #stage.calm .idle-bob, #stage.calm .idle-wave, #stage.calm .sleigh .bob,
 #stage.calm .intro-art, #stage.calm .big-btn, #stage.calm .btn-next, #stage.calm .intro-title .ch,
 #stage.calm .smoke, #stage.calm .twinkle, #stage.calm .sparkle-trail, #stage.calm .node.next,
-#stage.calm .card.active .ic, #stage.calm .win-faces .sleighface, #stage.calm .region, #stage.calm .pop-in { animation: none !important; }
+#stage.calm .card.active .ic, #stage.calm .go-btn, #stage.calm .win-faces .sleighface, #stage.calm .region, #stage.calm .pop-in { animation: none !important; }
 #stage.calm .flake { display: none; }
 #stage.calm .goal-halo { animation: none; box-shadow: 0 0 18px 8px rgba(255, 201, 60, .6); }
 
@@ -402,3 +406,58 @@ svg { display: block; width: 100%; height: 100%; }
 @keyframes role-nope { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 .mode-ind.raise::after { content: "✋"; position: absolute; left: -14px; bottom: -14px; font-size: 32px; }
 #stage.calm .roles .role.ping { animation: none; }
+
+/* =====================================================================
+   Màn hình cảm ứng: nút thật cho mọi thao tác (phím tắt vẫn dùng được)
+   ===================================================================== */
+/* nút góc ở màn mở đầu & bản đồ: toàn màn hình, Phòng Bà Noel */
+.corner-btns { position: absolute !important; right: 30px; top: 26px; z-index: 5 !important; display: flex; gap: 20px; }
+/* nút giữ-để-mở (giáo viên): vòng tiến trình khi đang giữ */
+.gear-btn, .hold-btn { position: relative; }
+.holding::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 32px; pointer-events: none;
+  background: conic-gradient(var(--red) calc(var(--hold, 0) * 1turn), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+}
+#btn-hint { padding: 14px; }
+
+/* bảng thẻ (bên trái bàn cờ): hình chữ thập, Ống Khói ở giữa; dồn xuống dưới cho bé dễ với */
+.pad {
+  position: absolute; left: 40px; top: 110px; bottom: 278px; width: 390px; z-index: 6;
+  display: grid; grid-template-columns: repeat(3, 120px); grid-template-rows: repeat(3, 120px); gap: 15px;
+  grid-template-areas: ". up ." "left chimney right" ". down ."; align-content: end; justify-content: center;
+}
+.pad-btn {
+  border-radius: 28px; background: #fff; border: 9px solid #ccc; padding: 10px;
+  box-shadow: 0 8px 0 rgba(29, 53, 87, .18); transition: transform .1s, box-shadow .1s, opacity .2s;
+}
+.pad-btn[data-card=up] { grid-area: up; }
+.pad-btn[data-card=down] { grid-area: down; }
+.pad-btn[data-card=left] { grid-area: left; }
+.pad-btn[data-card=right] { grid-area: right; }
+.pad-btn[data-card=chimney] { grid-area: chimney; }
+.pad-btn:active, .pad-btn.tap { transform: translateY(6px) scale(.94); box-shadow: 0 2px 0 rgba(29, 53, 87, .18); }
+.pad-btn.off { visibility: hidden; }
+.pad.busy .pad-btn { opacity: .4; }
+
+/* nút chạy + bỏ thẻ cuối / xoá hàng (bên phải bàn cờ) */
+.actions {
+  position: absolute; right: 40px; top: 110px; bottom: 278px; width: 390px; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 26px;
+}
+.go-btn {
+  width: 240px; height: 240px; border-radius: 50%; border: none; background: var(--pine); padding: 62px 50px 62px 74px;
+  box-shadow: 0 12px 0 #1d6f65, 0 0 0 10px rgba(255, 255, 255, .8); transition: transform .1s, box-shadow .1s, opacity .2s;
+  animation: breathe-go 2s ease-in-out infinite;
+}
+@keyframes breathe-go { 50% { transform: scale(1.05); } }
+.go-btn:active { animation: none; transform: translateY(8px); box-shadow: 0 4px 0 #1d6f65, 0 0 0 10px rgba(255, 255, 255, .8); }
+.go-btn.busy { opacity: .45; animation: none; }
+.act-row { display: flex; gap: 30px; }
+.act-btn {
+  width: 130px; height: 110px; border-radius: 30px; border: none; background: #fff; color: var(--navy);
+  font-size: 54px; font-weight: 800; box-shadow: 0 8px 0 rgba(29, 53, 87, .15); transition: transform .1s;
+}
+.act-btn:active { transform: translateY(6px) scale(.94); }
+#btn-clear { color: var(--red); }

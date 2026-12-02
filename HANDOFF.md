@@ -20,6 +20,7 @@ Lộ trình mục 10: **bước 1 và 2 đã có code**, bước 3–4 chưa là
 | Hoạt hoạ: màn mở đầu có cảnh + chữ nảy; ô hiện lần lượt; cây/người tuyết đung đưa, khói ống khói, nhà đích phát sáng; xe nhún + bụi tuyết; quà bay vào ống khói, nhà nảy; đâm = rung bàn cờ + sao choáng; sao thắng ting từng cái; chế độ "Nhẹ nhàng" | Xong | chơi thử |
 | Chế độ **giơ biển** (camera, mỗi bạn một vai; giơ 1 lần = 1 lệnh; bảng vai trên thanh trên cùng, biển đang giơ sáng lên; ⌫ bỏ lệnh cuối; phím V hoặc Phòng Bà Noel để bật) | Xong | luồng camera giả (`CameraCtl._feed`): 2 lần giơ = 2 lệnh, giơ khi đang chạy bị bỏ qua, thắng 2-1. **Chưa thử webcam thật** |
 | Nhạc nền tự soạn (WebAudio): 'menu' 112 BPM, 'game' 88 BPM êm; duck khi giao quà/thắng/giọng đọc; âm lượng nhạc riêng; tự tắt khi bật nghe chuông | Xong | chơi thử (chưa nghe trên loa lớp) |
+| Màn hình cảm ứng: bảng thẻ chữ thập + nút Chạy to + ⌫/✖ cạnh bàn cờ, nút gợi ý; ⚙ giữ ~1 giây mở Phòng Bà Noel (cả màn mở đầu/bản đồ); nút toàn màn hình (tự bật khi bấm "Bắt đầu"); sân khấu nới theo tỉ lệ màn hình 4:3…21:9 (không viền đen), vẽ khung camera bằng ngón tay | Xong | trình duyệt giả lập 16:9, 16:10, 4:3, 21:9. **Chưa thử trên màn cảm ứng thật** |
 
 ## Quyết định chính (và lý do)
 - **Tự viết bộ nhận diện ArUco** thay vì js-aruco2/OpenCV.js: chạy offline, không phải tải thư viện ngoài. Từ điển ArUco gốc 5×5 (tương thích OpenCV `DICT_ARUCO_ORIGINAL`). Mã thẻ được chọn khác nhau ≥10 bit ở mọi góc xoay: Lên 542, Xuống 111, Trái 699, Phải 294, Ống Khói 399.

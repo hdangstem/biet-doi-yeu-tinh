@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Biệt Đội Yêu Tinh Chỉ Đường</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -18,7 +18,11 @@
     <div class="intro-sub">Dẫn xe trượt của ông Noel tới từng ngôi nhà!</div>
     <div class="intro-art" id="intro-art"></div>
     <button class="big-btn" id="btn-start">Bắt đầu</button>
-    <div class="hint-keys">Enter = bắt đầu · Ctrl+Shift+B = Phòng Bà Noel (giáo viên)</div>
+    <div class="hint-keys">Giữ ⚙ = Phòng Bà Noel (giáo viên) · Enter = bắt đầu · Ctrl+Shift+B</div>
+    <div class="corner-btns">
+      <button class="top-btn fs-btn" title="Toàn màn hình (F11)">⛶</button>
+      <button class="top-btn gear-btn" title="Giữ để mở Phòng Bà Noel (giáo viên) · Ctrl+Shift+B">⚙</button>
+    </div>
   </section>
 
   <!-- Bản đồ Bắc Cực -->
@@ -26,6 +30,10 @@
     <div class="hills"></div>
     <div class="map-title">Bản đồ Bắc Cực</div>
     <div class="regions" id="regions"></div>
+    <div class="corner-btns">
+      <button class="top-btn fs-btn" title="Toàn màn hình (F11)">⛶</button>
+      <button class="top-btn gear-btn" title="Giữ để mở Phòng Bà Noel (giáo viên) · Ctrl+Shift+B">⚙</button>
+    </div>
   </section>
 
   <!-- Màn chơi -->
@@ -37,11 +45,28 @@
       <div class="spacer"></div>
       <div class="bell-ind hidden" id="bell-ind" title="Đang nghe chuông — rung chuông để chạy"><div class="ring" id="bell-ring"></div><div id="bell-ic" style="position:relative;width:100%;height:100%"></div></div>
       <div class="mode-ind" id="mode-ind" title="K = đổi bàn phím / camera"><div id="mode-ic" style="width:100%;height:100%"></div><div class="dot" id="mode-dot"></div></div>
-      <button class="top-btn" id="btn-undo" title="Backspace = bỏ lệnh cuối">⌫</button>
+      <button class="top-btn" id="btn-hint" title="H = gợi ý"></button>
       <button class="top-btn" id="btn-reset" title="R = đặt lại xe">↺</button>
       <button class="top-btn" id="btn-map" title="M = về bản đồ">⌂</button>
+      <button class="top-btn gear-btn" title="Giữ để mở Phòng Bà Noel (giáo viên) · Ctrl+Shift+B">⚙</button>
     </header>
-    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="board-wrap" id="board-wrap"><div class="board" id="board"></div></div>
+    <!-- Bảng thẻ cảm ứng (chế độ bàn phím/cảm ứng): chạm = thêm thẻ -->
+    <div class="pad" id="pad">
+      <button class="pad-btn" data-card="up" title="↑"></button>
+      <button class="pad-btn" data-card="left" title="←"></button>
+      <button class="pad-btn" data-card="chimney" title="O"></button>
+      <button class="pad-btn" data-card="right" title="→"></button>
+      <button class="pad-btn" data-card="down" title="↓"></button>
+    </div>
+    <!-- Nút chạy + sửa hàng -->
+    <div class="actions" id="actions">
+      <button class="go-btn" id="btn-go" title="Space / rung chuông = chạy"></button>
+      <div class="act-row">
+        <button class="act-btn" id="btn-undo" title="Backspace = bỏ thẻ cuối">⌫</button>
+        <button class="act-btn" id="btn-clear" title="Delete = xoá cả hàng">✖</button>
+      </div>
+    </div>
     <div class="bubble" id="bubble"></div>
     <footer class="strip" id="strip">
       <div class="strip-head" id="strip-head"></div>
@@ -71,7 +96,7 @@
     </div>
     <div class="calib-side">
       <h2>Hiệu chỉnh camera</h2>
-      <div class="calib-note">Kéo chuột trên hình để vẽ <b>khung vùng đọc thẻ</b>. Hình hiển thị đã lật như gương — trái/phải đúng theo góc nhìn của các bé khi đứng đối diện TV.</div>
+      <div class="calib-note">Kéo chuột (hoặc kéo ngón tay) trên hình để vẽ <b>khung vùng đọc thẻ</b>. Hình hiển thị đã lật như gương — trái/phải đúng theo góc nhìn của các bé khi đứng đối diện TV.</div>
       <label>Camera <select id="cam-select"></select></label>
       <label>Đầu hàng (cây thông) <select id="calib-head"><option value="left">Bên trái các bé</option><option value="right">Bên phải các bé</option></select></label>
       <label><input type="checkbox" id="cam-flip"> Camera đã tự lật gương (app điện thoại)</label>
@@ -102,10 +127,12 @@
     <div class="row"><label>Âm lượng</label><input type="range" id="set-vol" min="0" max="1" step="0.05"></div>
     <div class="row"><label>Nhạc nền</label><select id="set-music"><option value="1">Bật</option><option value="0">Tắt</option></select><input type="range" id="set-music-vol" min="0" max="1" step="0.05"><span id="music-note" style="font-size:22px;opacity:.7"></span></div>
     <div class="row"><label>Hiệu ứng chuyển động</label><select id="set-motion"><option value="full">Đầy đủ</option><option value="calm">Nhẹ nhàng (không rung màn hình, ít chuyển động)</option></select></div>
+    <div class="row"><label>Màn hình</label><button class="small" id="btn-fs">Toàn màn hình</button><select id="set-autofs"><option value="1">Tự bật toàn màn hình khi bấm "Bắt đầu"</option><option value="0">Không tự bật</option></select></div>
     <div class="row"><label>Camera</label><button class="small" id="btn-calib">Mở hiệu chỉnh camera</button></div>
     <div class="row"><label>Màn chơi</label><button class="small" id="btn-import">Nhập file màn .json</button><button class="small" id="btn-export">Xuất màn đang chơi</button><input type="file" id="file-import" accept=".json,application/json" multiple class="hidden"></div>
     <div class="row"><label>Tiến độ</label><button class="small" id="btn-progress">Xoá sao & tiến độ</button></div>
     <div class="keys">
+      <div style="column-span:all;font-weight:800;margin-bottom:6px">Phím tắt (khi có bàn phím) — màn hình cảm ứng dùng các nút trên màn hình</div>
       <div><b>← ↑ → ↓</b> thêm thẻ Tuần Lộc</div>
       <div><b>O</b> thêm thẻ Ống Khói</div>
       <div><b>Backspace</b> bỏ thẻ cuối</div>

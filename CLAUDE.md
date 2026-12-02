@@ -4,7 +4,7 @@
 
 ## Tech stack
 - Static web app: plain HTML + CSS + vanilla JS (ES5-style IIFEs, no modules, no build step, no npm dependencies). Must run **offline from `file://` in Chrome/Edge**.
-- Stage is a fixed 1920×1080 div scaled to the window (`fit()` in `js/app.js`).
+- Stage is a 1920×1080 base div; `fit()` in `js/app.js` widens (up to 21:9) or heightens (down to 4:3) it to the window's aspect ratio, then scales it to fill — no letterbox. Layout must use edge-anchored positions (left/right/top/bottom), not fixed 1080/1920 coordinates; read `STAGE.w/h` in JS. The board is built at base size and scaled by `fitBoard()`.
 - Rendering: DOM + `<img>`/inline SVG with CSS transitions/WAAPI (no canvas game engine).
 - Camera: `getUserMedia` + a **self-written ArUco detector** (`js/aruco.js`, ArUco original 5×5 dictionary = OpenCV `DICT_ARUCO_ORIGINAL`). No OpenCV.js / js-aruco.
 - Audio: WebAudio synthesized SFX + original background music (`js/music.js`, no sound files), `speechSynthesis` only when a Vietnamese voice exists, microphone bell detection via `AnalyserNode`.
@@ -55,6 +55,7 @@ tests/assets-sheet.html contact sheet of all runtime assets
 - Music is off whenever bell listening is on (or while teaching the bell) so the mic never hears it; `updateMusic()` in app.js picks the song per screen.
 - Motion: setting `motion` ('full'|'calm') + `prefers-reduced-motion` → `#stage.calm` disables idle animation, board shake and puffs; keep new idle animations listed in that CSS block.
 - Camera has two styles (setting `camStyle`, key V): `'row'` = program is the visible row (`CameraCtl.onRow`); `'raise'` = each child owns one role card and every raise appends one command (`CameraCtl.onRaise` fires when a track turns visible; lower > HIDE_AFTER then raise = new command). Program lives in `G.raiseRow`; `inputRow()` in app.js returns the active program source. Backspace/⌫ and Delete edit keyboard and raise rows.
+- **Touch-first** (target is a touch screen): every child action has an on-screen button besides its shortcut — card pad (`#pad`, keyboard mode only), Go (`#btn-go`), undo/clear (`#btn-undo`/`#btn-clear`), hint, reset, map. Teacher controls (⚙ `.gear-btn` → Phòng Bà Noel, mode indicator) require a ~0.9 s press-and-hold (`holdButton()`). `touch-action: none` on body (panel scrolls with `pan-y`), no context menu, hover effects only under `@media (hover: hover)`. Fullscreen: ⛶ button / panel; auto-enter on "Bắt đầu" (setting `autoFs`).
 - Space and the bell call the same `goAction()`. While running, the row is locked (`G.lockedRow`); input changes are ignored until "thaw".
 - Card ArUco IDs are fixed (`Aruco.CARD_IDS`: up 542, down 111, left 699, right 294, chimney 399; reserved repeat2 19, repeat3 113, bag 157, loopOpen 336, loopClose 646). Changing them invalidates printed cards.
 - Privacy: camera frames and mic audio are processed in memory only — never store or send them.

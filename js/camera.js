@@ -190,9 +190,15 @@
       var r = canvas.getBoundingClientRect();
       return [Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height))];
     }
-    canvas.onmousedown = function (ev) { calib.drag = { a: norm(ev), b: norm(ev) }; };
-    canvas.onmousemove = function (ev) { if (calib && calib.drag) { calib.drag.b = norm(ev); drawCalib(); } };
-    canvas.onmouseup = function () {
+    // pointer events: chuột, bút và ngón tay (màn hình cảm ứng) đều vẽ được khung
+    canvas.style.touchAction = 'none';
+    canvas.onpointerdown = function (ev) {
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* bỏ qua */ }
+      calib.drag = { a: norm(ev), b: norm(ev) };
+    };
+    canvas.onpointermove = function (ev) { if (calib && calib.drag) { calib.drag.b = norm(ev); drawCalib(); } };
+    canvas.onpointercancel = function () { if (calib) { calib.drag = null; drawCalib(); } };
+    canvas.onpointerup = function () {
       if (!calib || !calib.drag) return;
       var a = calib.drag.a, b = calib.drag.b;
       var r = { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) };
