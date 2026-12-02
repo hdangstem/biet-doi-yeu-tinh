@@ -35,6 +35,8 @@
     onRaise: null,   // function (card, key): bé vừa giơ biển lên
     onStatus: null,
     isRunning: function () { return running; },
+    // app.js đặt hàm này: true khi xe đang chạy (hàng thẻ đã khoá) -> quét thưa hơn để nhường CPU cho hoạt cảnh
+    isBusy: null,
     setHead: function (h) { head = h; emitRow(); },
     start: start,
     stop: stop,
@@ -79,7 +81,9 @@
     var spent = performance.now() - t0;
     lastFrameMs = spent;
     fps = fps * 0.8 + (1000 / Math.max(100, spent)) * 0.2;
-    timer = setTimeout(loop, Math.max(0, 100 - spent));
+    // ~10 hình/giây; khi xe đang chạy ~5 hình/giây (HIDE_AFTER 0,5 s vẫn chịu được một khung lỡ)
+    var period = (Ctl.isBusy && Ctl.isBusy() && !calib) ? 200 : 100;
+    timer = setTimeout(loop, Math.max(0, period - spent));
   }
 
   function processFrame(now) {

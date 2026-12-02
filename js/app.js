@@ -195,6 +195,10 @@
 
   // ---------- Bàn cờ ----------
   var boardEl = $('board');
+  // Ô/vật thể hiện xong thì bỏ class pop-in: không giữ animation "fill: both" (và lớp GPU) suốt màn chơi
+  boardEl.addEventListener('animationend', function (ev) {
+    if (ev.animationName === 'tile-in') ev.target.classList.remove('pop-in');
+  });
   var tileEls = {};
   var sleighEl, fxLayer, svgLayer;
 
@@ -258,7 +262,7 @@
   }
   function addTile(t) {
     var wrap = document.createElement('div');
-    wrap.style.position = 'absolute'; place(wrap, t.col, t.row);
+    wrap.style.position = 'absolute'; wrap.style.isolation = 'isolate'; place(wrap, t.col, t.row); // quầng sáng z-index:-1 nằm trong ô này
     var sprite = t.type === 'house' ? (t.resident === 'polar-bear' ? S.houseBlue : S.house) : S[t.type];
     if (!sprite) return;
     // lớp ngoài: hiện ra (pop-in); lớp .tile: chuyển động nhàn rỗi (cây đung đưa, người tuyết lắc lư...)
@@ -851,6 +855,7 @@
     };
     CameraCtl.onRaise = function (card) { raiseAdd(card); };
     CameraCtl.onStatus = updateModeIndicator;
+    CameraCtl.isBusy = function () { return G.state === 'running'; };
     CameraCtl.setHead(settings.head);
   }
   function openCalibration() {
