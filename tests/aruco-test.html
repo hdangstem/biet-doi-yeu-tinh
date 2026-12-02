@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Test nhận diện ArUco</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f4f7fb; color: #1D3557; margin: 20px; }
+  canvas { max-width: 100%; border: 2px solid #8FD3F4; background: #fff; }
+  .ok { color: #2A9D8F; font-weight: 700; } .bad { color: #E63946; font-weight: 700; }
+  pre { background: #fff; padding: 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Test nhận diện ArUco (tổng hợp)</h1>
+<p>Vẽ hàng thẻ lên canvas với xoay nghiêng, phối cảnh, mờ, nhiễu, ánh sáng không đều; rồi kiểm tra đọc đúng thứ tự.</p>
+<div id="out"></div>
+<canvas id="cv" width="1280" height="720"></canvas>
+<script src="../js/aruco.js"></script>
+<script>
+(function () {
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var out = document.getElementById('out');
+  function rnd(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+  // Vẽ một thẻ: nền trắng (lề), mã 7×7, với biến đổi affine + "phối cảnh" giả (co một cạnh).
+  function drawCard(id, cx, cy, size, angle, skew) {
+    var m = Aruco.markerMatrix(id);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.transform(1, 0, skew, 1, 0, 0);
+    var margin = size * 0.25;
+    ctx.fillStyle = '#f6f6f2';
+    ctx.fillRect(-size / 2 - margin, -size / 2 - margin, size + 2 * margin, size + 2 * margin * 1.6);
+    var s = size / 7;
+    ctx.fillStyle = '#111';
+    for (var r = 0; r < 7; r++) for (var c = 0; c < 7; c++) if (!m[r][c]) ctx.fillRect(-size / 2 + c * s, -size / 2 + r * s, s + 0.6, s + 0.6);
+    // tay cầm kẹo gậy
+    ctx.fillStyle = '#c33'; ctx.fillRect(-size * 0.08, size / 2 + margin * 1.6, size * 0.16, size * 0.5);
+    ctx.restore();
+  }
+  function scene(opts) {
+    var R = rnd(opts.seed || 7);
+    // nền lớp học: dải màu, người (áo tối)
+    var g = ctx.createLinearGradient(0, 0, 1280, 0);
+    g.addColorStop(0, opts.dark ? '#6b6b6b' : '#d9d2c4'); g.addColorStop(1, opts.dark ? '#3a3a3a' : '#bfb6a5');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+    var cards = opts.cards, n = cards.length;
+    var span = 1280 / (n + 1);
+    var placed = [];
+    cards.forEach(function (card, i) {
+      var cx = span * (i + 1) + (R() - 0.5) * span * 0.2;
+      var cy = 360 + (R() - 0.5) * 120;
+      // thân người áo tối phía sau thẻ
+      ctx.fillStyle = ['#223', '#542', '#264', '#622', '#333'][i % 5];
+      ctx.beginPath(); ctx.ellipse(cx, cy + 120, opts.size * 0.9, opts.size * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8c4a0'; ctx.beginPath(); ctx.arc(cx, cy - opts.size * 1.2, opts.size * 0.45, 0, Math.PI * 2); ctx.fill();
+      var ang = (R() - 0.5) * (opts.tilt || 0) * Math.PI / 180;
+      drawCard(Aruco.CARD_IDS[card], cx, cy, opts.size, ang, (R() - 0.5) * (opts.skew || 0));
+      placed.push({ card: card, x: cx });
+    });
+    // ánh sáng không đều + nhiễu
+    var img = ctx.getImageData(0, 0, 1280, 720), d = img.data;
+    for (var y = 0; y < 720; y++) for (var x = 0; x < 1280; x++) {
+      var k = (y * 1280 + x) * 4;
+      var light = opts.gradient ? 0.55 + 0.45 * (x / 1280) : 1;
+      var noise = (R() - 0.5) * (opts.noise || 0);
+      for (var ch = 0; ch < 3; ch++) d[k + ch] = Math.max(0, Math.min(255, d[k + ch] * light + noise));
+    }
+    ctx.putImageData(img, 0, 0);
+    if (opts.blur) { ctx.filter = 'blur(' + opts.blur + 'px)'; ctx.drawImage(cv, 0, 0); ctx.filter = 'none'; }
+    return placed;
+  }
+  var tests = [
+    { name: 'Cơ bản, 5 thẻ to', cards: ['right', 'right', 'down', 'down', 'chimney'], size: 120 },
+    { name: 'Nghiêng ±25°', cards: ['up', 'left', 'right', 'down', 'chimney', 'up'], size: 100, tilt: 50 },
+    { name: 'Phối cảnh/xô lệch', cards: ['left', 'left', 'up', 'chimney'], size: 110, tilt: 20, skew: 0.35 },
+    { name: 'Nhỏ (như 3 m, 1280 px): 8 thẻ', cards: ['right', 'up', 'up', 'right', 'down', 'chimney', 'left', 'down'], size: 44, tilt: 16 },
+    { name: 'Mờ + nhiễu', cards: ['down', 'right', 'chimney', 'up', 'left'], size: 70, tilt: 20, blur: 1.4, noise: 40 },
+    { name: 'Ánh sáng lệch + nền tối', cards: ['right', 'down', 'right', 'down', 'chimney'], size: 70, tilt: 16, gradient: true, dark: true, noise: 20 },
+    { name: 'Rất to (đứng sát camera)', cards: ['up', 'chimney'], size: 280, tilt: 10 },
+    { name: 'Thẻ trùng mã (6 bản Phải)', cards: ['right', 'right', 'right', 'right', 'right', 'right'], size: 60, tilt: 20 }
+  ];
+  var pass = 0, html = '';
+  tests.forEach(function (t, i) {
+    t.seed = 11 + i * 3;
+    var placed = scene(t);
+    var t0 = performance.now();
+    var img = ctx.getImageData(0, 0, 1280, 720);
+    var found = Aruco.detect(img);
+    var ms = performance.now() - t0;
+    found.sort(function (a, b) { return a.center[0] - b.center[0]; });
+    var got = found.map(function (f) { return f.card || ('?' + f.id); }).join(' ');
+    var want = placed.map(function (p) { return p.card; }).join(' ');
+    var ok = got === want;
+    if (ok) pass++;
+    html += '<div>' + (ok ? '<span class="ok">ĐẠT</span>' : '<span class="bad">LỖI</span>') + ' ' + t.name + ' — ' + ms.toFixed(0) + ' ms<br><small>cần: ' + want + '<br>đọc: ' + got + '</small></div>';
+    if (i === tests.length - 1 || !ok) {
+      found.forEach(function (f) {
+        ctx.strokeStyle = '#0f0'; ctx.lineWidth = 3; ctx.beginPath();
+        f.corners.forEach(function (c, k) { k ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]); });
+        ctx.closePath(); ctx.stroke();
+      });
+    }
+  });
+  out.innerHTML = '<h2 id="summary">' + pass + '/' + tests.length + ' đạt</h2>' + html;
+  window.__result = { pass: pass, total: tests.length };
+})();
+</script>
+</body>
+</html>

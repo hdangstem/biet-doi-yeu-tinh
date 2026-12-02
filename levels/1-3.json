@@ -1,0 +1,61 @@
+{
+  "id": "1-3",
+  "name": "Trượt dốc tuyết",
+  "region": 1,
+  "grid": {
+    "cols": 4,
+    "rows": 3
+  },
+  "start": {
+    "col": 1,
+    "row": 0,
+    "facing": "down"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "type": "tree",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "type": "tree",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "type": "snowpile",
+      "col": 3,
+      "row": 2
+    }
+  ],
+  "goals": {
+    "deliver": [],
+    "endAt": [
+      1,
+      2
+    ]
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right"
+  ],
+  "maxElves": 3,
+  "starTarget": 2,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Lá cờ ở dưới dốc tuyết. Xe phải đi xuống!",
+  "sample": [
+    "down",
+    "down"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

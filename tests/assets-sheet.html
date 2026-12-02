@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Bảng asset</title>
+<style>body{background:#dbe9f5;font-family:system-ui;margin:16px}.g{display:flex;flex-wrap:wrap;gap:14px}.g div{width:170px;text-align:center;font-size:13px}.g img{width:160px;height:160px;object-fit:contain;background:#F7FBFF;border-radius:16px}</style>
+<div class="g" id="g"></div>
+<script>
+const names=['ground.png','tree.png','snowpile.png','snowman.png','house.png','house-blue.png','workshop.png','ice.png','candy.png','goal.svg','sleigh.png','polar-bear.png','arctic-fox.png','mrs-claus.png','gift.png','star.png','star-empty.png','hat.svg','hoof.svg','lock.svg','card-up.svg','card-down.svg','card-left.svg','card-right.svg','card-chimney.svg'];
+document.getElementById('g').innerHTML=names.map(n=>`<div><img src="../assets/game/${n}"><br>${n}</div>`).join('');
+</script>

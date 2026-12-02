@@ -1,0 +1,78 @@
+{
+  "id": "2-3",
+  "name": "Kẹo gậy dọc đường",
+  "region": 2,
+  "grid": {
+    "cols": 5,
+    "rows": 4
+  },
+  "start": {
+    "col": 0,
+    "row": 2,
+    "facing": "right"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "type": "house",
+      "col": 3,
+      "row": 1,
+      "resident": "arctic-fox"
+    },
+    {
+      "type": "candy",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 3
+    },
+    {
+      "type": "tree",
+      "col": 2,
+      "row": 3
+    },
+    {
+      "type": "tree",
+      "col": 4,
+      "row": 2
+    }
+  ],
+  "goals": {
+    "deliver": [
+      [
+        3,
+        1
+      ]
+    ],
+    "endAt": null
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "chimney"
+  ],
+  "maxElves": 6,
+  "starTarget": 5,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Có kẹo gậy trên đường! Nhặt kẹo rồi mang quà tới nhà cáo tuyết nhé.",
+  "sample": [
+    "up",
+    "right",
+    "right",
+    "right",
+    "chimney"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

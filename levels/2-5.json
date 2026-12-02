@@ -1,0 +1,83 @@
+{
+  "id": "2-5",
+  "name": "Đường nào ngắn hơn",
+  "region": 2,
+  "grid": {
+    "cols": 6,
+    "rows": 4
+  },
+  "start": {
+    "col": 0,
+    "row": 0,
+    "facing": "right"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "type": "house",
+      "col": 2,
+      "row": 2,
+      "resident": "polar-bear"
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "type": "tree",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "type": "tree",
+      "col": 4,
+      "row": 3
+    },
+    {
+      "type": "snowman",
+      "col": 4,
+      "row": 1
+    }
+  ],
+  "goals": {
+    "deliver": [
+      [
+        2,
+        2
+      ]
+    ],
+    "endAt": null
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "chimney"
+  ],
+  "maxElves": 7,
+  "starTarget": 5,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Có hai đường tới nhà gấu trắng. Đường nào ngắn hơn nhỉ?",
+  "sample": [
+    "right",
+    "right",
+    "down",
+    "down",
+    "chimney"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

@@ -1,0 +1,67 @@
+{
+  "id": "2-2",
+  "name": "Nhà gấu trắng",
+  "region": 2,
+  "grid": {
+    "cols": 5,
+    "rows": 4
+  },
+  "start": {
+    "col": 0,
+    "row": 0,
+    "facing": "right"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "type": "house",
+      "col": 1,
+      "row": 2,
+      "resident": "polar-bear"
+    },
+    {
+      "type": "tree",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "type": "tree",
+      "col": 0,
+      "row": 2
+    }
+  ],
+  "goals": {
+    "deliver": [
+      [
+        1,
+        2
+      ]
+    ],
+    "endAt": null
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "chimney"
+  ],
+  "maxElves": 5,
+  "starTarget": 4,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Gấu trắng đang chờ quà. Các yêu tinh ơi, dẫn xe trượt đến nhà bạn ấy nhé!",
+  "sample": [
+    "right",
+    "down",
+    "down",
+    "chimney"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

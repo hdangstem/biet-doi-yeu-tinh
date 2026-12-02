@@ -1,0 +1,66 @@
+{
+  "id": "2-1",
+  "name": "Món quà đầu tiên",
+  "region": 2,
+  "grid": {
+    "cols": 4,
+    "rows": 3
+  },
+  "start": {
+    "col": 0,
+    "row": 1,
+    "facing": "right"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "type": "house",
+      "col": 2,
+      "row": 1,
+      "resident": "arctic-fox"
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "type": "tree",
+      "col": 3,
+      "row": 2
+    }
+  ],
+  "goals": {
+    "deliver": [
+      [
+        2,
+        1
+      ]
+    ],
+    "endAt": null
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "chimney"
+  ],
+  "maxElves": 4,
+  "starTarget": 3,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Bạn cáo tuyết đang chờ quà. Tới nhà bạn ấy rồi thả quà vào ống khói nhé!",
+  "sample": [
+    "right",
+    "right",
+    "chimney"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

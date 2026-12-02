@@ -1,0 +1,57 @@
+{
+  "id": "1-2",
+  "name": "Đến cổng làng",
+  "region": 1,
+  "grid": {
+    "cols": 4,
+    "rows": 3
+  },
+  "start": {
+    "col": 0,
+    "row": 1,
+    "facing": "right"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "type": "tree",
+      "col": 2,
+      "row": 2
+    }
+  ],
+  "goals": {
+    "deliver": [],
+    "endAt": [
+      3,
+      1
+    ]
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right"
+  ],
+  "maxElves": 4,
+  "starTarget": 3,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Cổng làng ở xa hơn một chút. Mình cần mấy bước nhỉ?",
+  "sample": [
+    "right",
+    "right",
+    "right"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

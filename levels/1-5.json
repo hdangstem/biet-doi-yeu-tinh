@@ -1,0 +1,68 @@
+{
+  "id": "1-5",
+  "name": "Đường chữ L",
+  "region": 1,
+  "grid": {
+    "cols": 5,
+    "rows": 4
+  },
+  "start": {
+    "col": 0,
+    "row": 3,
+    "facing": "up"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 3
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 3
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "type": "tree",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "type": "tree",
+      "col": 4,
+      "row": 0
+    }
+  ],
+  "goals": {
+    "deliver": [],
+    "endAt": [
+      2,
+      1
+    ]
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right"
+  ],
+  "maxElves": 5,
+  "starTarget": 4,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Đường đi hình chữ L. Đi hướng nào trước đây?",
+  "sample": [
+    "up",
+    "up",
+    "right",
+    "right"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

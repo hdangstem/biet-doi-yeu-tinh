@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In thẻ lệnh</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  :root { --navy: #1D3557; --ice: #8FD3F4; --red: #E63946; --gold: #FFC93C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--navy); background: #e9eef4; }
+  .controls { position: sticky; top: 0; z-index: 2; background: #fff; padding: 14px 24px; box-shadow: 0 4px 16px rgba(0,0,0,.1); display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 16px; }
+  .controls h1 { font-size: 22px; margin: 0 16px 0 0; color: var(--red); }
+  .controls label { display: flex; align-items: center; gap: 6px; }
+  .controls input[type=number] { width: 56px; font-size: 16px; padding: 4px; }
+  .controls button { font-size: 18px; padding: 8px 22px; border-radius: 10px; border: none; background: var(--gold); color: var(--navy); font-weight: 700; cursor: pointer; }
+  .note { width: 100%; font-size: 14px; opacity: .75; }
+  .pages { padding: 24px 0; }
+  .page {
+    width: 210mm; height: 297mm; margin: 0 auto 24px; background: #fff; position: relative; overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0,0,0,.15); page-break-after: always; break-after: page;
+  }
+  /* vùng thẻ 200×200 mm + cán kẹo gậy (đường cắt) */
+  .cut { position: absolute; left: 5mm; top: 12mm; width: 200mm; height: 200mm; border: 0.3mm dashed #aab; border-radius: 10mm; }
+  .handle { position: absolute; left: 92mm; top: 211mm; width: 26mm; height: 70mm; border: 0.3mm dashed #aab; border-top: none; border-radius: 0 0 13mm 13mm;
+    background: repeating-linear-gradient(-45deg, #fff 0 5mm, #fde3e5 5mm 10mm); }
+  .marker { position: absolute; left: 30mm; top: 37mm; width: 150mm; height: 150mm; }
+  .marker svg { width: 150mm; height: 150mm; display: block; }
+  .corner-ic { position: absolute; left: 9mm; top: 16mm; width: 18mm; height: 18mm; }
+  .corner-ic svg, .big-ic svg, .corner-ic img, .big-ic img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .meta { position: absolute; right: 12mm; top: 190mm; font-size: 3.4mm; color: #889; text-align: right; }
+  .back .cut { border-width: 4mm; border-style: solid; }
+  .big-ic { position: absolute; left: 25mm; top: 32mm; width: 160mm; height: 160mm; }
+  .side-tag { position: absolute; left: 0; right: 0; bottom: 6mm; text-align: center; font-size: 3mm; color: #aab; }
+  @media print {
+    body { background: #fff; }
+    .controls { display: none; }
+    .pages { padding: 0; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <h1>In thẻ lệnh (A4)</h1>
+  <span id="counts"></span>
+  <label><input type="checkbox" id="backs" checked> In mặt sau cho bé (biểu tượng to)</label>
+  <button onclick="window.print()">In</button>
+  <div class="note">Mã ArUco 15 cm, viền trắng ≥ 2,5 cm. Khi in chọn khổ A4, <b>tỉ lệ 100% / Actual size</b> (không “Fit to page”), lề = Không. In giấy mờ (không bóng); nếu ép plastic thì chọn màng mờ. Mọi bản in của cùng một lệnh dùng chung một mã, nên có thể photo thêm bất kỳ lúc nào. In 2 mặt: chọn “lật theo cạnh dài”.</div>
+</div>
+<div class="pages" id="pages"></div>
+
+<script src="js/sprites.js"></script>
+<script src="js/aruco.js"></script>
+<script>
+(function () {
+  var CARDS = [
+    { card: 'up', name: 'Tuần Lộc Lên', n: 1 },
+    { card: 'down', name: 'Tuần Lộc Xuống', n: 1 },
+    { card: 'left', name: 'Tuần Lộc Trái', n: 1 },
+    { card: 'right', name: 'Tuần Lộc Phải', n: 1 },
+    { card: 'chimney', name: 'Ống Khói', n: 1 }
+  ];
+  var countsBox = document.getElementById('counts');
+  countsBox.innerHTML = CARDS.map(function (c, i) {
+    return '<label>' + c.name + ' <input type="number" min="0" max="12" value="' + c.n + '" data-i="' + i + '"></label>';
+  }).join(' ');
+  countsBox.addEventListener('input', function (e) { if (e.target.dataset.i) { CARDS[+e.target.dataset.i].n = Math.max(0, +e.target.value || 0); render(); } });
+  document.getElementById('backs').onchange = render;
+
+  function front(c) {
+    var id = Aruco.CARD_IDS[c.card];
+    return '<section class="page">' +
+      '<div class="cut"></div><div class="handle"></div>' +
+      '<div class="corner-ic">' + Sprites.CARD_ICONS[c.card] + '</div>' +
+      '<div class="marker">' + Aruco.markerSVG(id, 7) + '</div>' +
+      '</section>';
+  }
+  function back(c) {
+    var col = Sprites.CARD_STYLE[c.card].color;
+    return '<section class="page back">' +
+      '<div class="cut" style="border-color:' + col + '"></div><div class="handle"></div>' +
+      '<div class="big-ic">' + Sprites.CARD_ICONS[c.card] + '</div>' +
+      '<div class="side-tag">mặt hướng về bé</div>' +
+      '</section>';
+  }
+  function render() {
+    var withBack = document.getElementById('backs').checked;
+    var html = '';
+    CARDS.forEach(function (c) {
+      for (var k = 0; k < c.n; k++) { html += front(c); if (withBack) html += back(c); }
+    });
+    document.getElementById('pages').innerHTML = html;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

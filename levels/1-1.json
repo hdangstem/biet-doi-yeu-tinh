@@ -1,0 +1,56 @@
+{
+  "id": "1-1",
+  "name": "Xe rời xưởng",
+  "region": 1,
+  "grid": {
+    "cols": 4,
+    "rows": 3
+  },
+  "start": {
+    "col": 0,
+    "row": 1,
+    "facing": "right"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "type": "tree",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "type": "tree",
+      "col": 0,
+      "row": 2
+    }
+  ],
+  "goals": {
+    "deliver": [],
+    "endAt": [
+      2,
+      1
+    ]
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right"
+  ],
+  "maxElves": 3,
+  "starTarget": 2,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Xe trượt sắp rời xưởng! Các yêu tinh ơi, dẫn xe tới lá cờ nhé!",
+  "sample": [
+    "right",
+    "right"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

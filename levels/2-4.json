@@ -1,0 +1,89 @@
+{
+  "id": "2-4",
+  "name": "Hai ống khói",
+  "region": 2,
+  "grid": {
+    "cols": 6,
+    "rows": 4
+  },
+  "start": {
+    "col": 0,
+    "row": 0,
+    "facing": "right"
+  },
+  "tiles": [
+    {
+      "type": "workshop",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "type": "house",
+      "col": 2,
+      "row": 0,
+      "resident": "polar-bear"
+    },
+    {
+      "type": "house",
+      "col": 2,
+      "row": 2,
+      "resident": "arctic-fox"
+    },
+    {
+      "type": "tree",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "type": "tree",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "type": "tree",
+      "col": 5,
+      "row": 0
+    },
+    {
+      "type": "tree",
+      "col": 4,
+      "row": 3
+    }
+  ],
+  "goals": {
+    "deliver": [
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "endAt": null
+  },
+  "allowedCards": [
+    "up",
+    "down",
+    "left",
+    "right",
+    "chimney"
+  ],
+  "maxElves": 7,
+  "starTarget": 6,
+  "stars": {
+    "collect": []
+  },
+  "narration": "Hôm nay có hai nhà chờ quà. Nhớ thả quà ở cả hai ống khói nhé!",
+  "sample": [
+    "right",
+    "right",
+    "chimney",
+    "down",
+    "down",
+    "chimney"
+  ],
+  "hidden": false,
+  "builtIn": true
+}

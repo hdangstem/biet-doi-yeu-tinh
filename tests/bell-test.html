@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Test nghe chuông</title>
+<style>body{font-family:system-ui;margin:20px;color:#1D3557}button{font-size:20px;padding:10px 24px}.ok{color:#2A9D8F;font-weight:700}.bad{color:#E63946;font-weight:700}</style>
+</head>
+<body>
+<h1>Test nghe chuông (âm tổng hợp, không cần micro)</h1>
+<p>Phát các âm tổng hợp thẳng vào bộ phân tích (không ra loa) trên nền ồn lớp học, rồi kiểm tra chỉ chuông mới kích hoạt.</p>
+<button id="go">Chạy test (~30 giây)</button>
+<pre id="log"></pre>
+<script src="../js/bell.js"></script>
+<script>
+var log = function (t) { document.getElementById('log').textContent += t + '\n'; };
+document.getElementById('go').onclick = async function () {
+  this.disabled = true;
+  try { localStorage.removeItem('bdyt.bell.profile'); } catch (e) {}
+  var ctx = new AudioContext();
+  await ctx.resume();
+  var mix = ctx.createGain();
+  Bell.attachSource(mix);
+  Bell.setSensitivity(0.5);
+  var t0 = performance.now(), rings = [];
+  Bell.onRing = function () { var t = (performance.now() - t0) / 1000; rings.push(t); log('  🔔 kích hoạt lúc ' + t.toFixed(2) + ' s'); };
+
+  // nền ồn lớp học (nhiễu hồng nhẹ)
+  var nb = ctx.createBuffer(1, ctx.sampleRate * 40, ctx.sampleRate), d = nb.getChannelData(0), b0 = 0, b1 = 0, b2 = 0;
+  for (var i = 0; i < d.length; i++) { var w = Math.random() * 2 - 1; b0 = .99 * b0 + w * .0555; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.05; d[i] = (b0 + b1 + b2 + w * .18) * .03; }
+  var ns = ctx.createBufferSource(); ns.buffer = nb; ns.connect(mix); ns.start();
+
+  function handbell(at, f) {   // chuông cầm tay: các bội không điều hoà, tắt dần chậm
+    [[1, .5], [2.32, .3], [4.1, .15]].forEach(function (p) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), T = ctx.currentTime + at;
+      o.frequency.value = f * p[0]; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(p[1] * .6, T + .005);
+      g.gain.exponentialRampToValueAtTime(.0005, T + 1.6); o.connect(g); g.connect(mix); o.start(T); o.stop(T + 1.7);
+    });
+  }
+  function jingle(at) {        // chuông lắc: nhiều quả chuông nhỏ, kim loại
+    for (var k = 0; k < 6; k++) handbell(at + k * 0.07, 2600 + Math.random() * 1800);
+  }
+  function voice(at, dur, f0) { // giọng trẻ: sóng răng cưa qua formant, có rung giọng
+    var o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), T = ctx.currentTime + at;
+    o.type = 'sawtooth'; o.frequency.value = f0; lfo.frequency.value = 5.5; lg.gain.value = 8; lfo.connect(lg); lg.connect(o.frequency);
+    var f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 900; f1.Q.value = 4;
+    var f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1700; f2.Q.value = 6;
+    var g = ctx.createGain(); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(.5, T + .05); g.gain.setValueAtTime(.5, T + dur - .1); g.gain.linearRampToValueAtTime(0, T + dur);
+    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(mix);
+    o.start(T); lfo.start(T); o.stop(T + dur); lfo.stop(T + dur);
+  }
+  function clap(at) {
+    var cb = ctx.createBuffer(1, ctx.sampleRate * .04, ctx.sampleRate), cd = cb.getChannelData(0);
+    for (var i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * Math.exp(-i / 300);
+    var s = ctx.createBufferSource(); s.buffer = cb; s.connect(mix); s.start(ctx.currentTime + at);
+  }
+  function whine(at, dur, f) { // tiếng rít đều của quạt/máy chiếu
+    var o = ctx.createOscillator(), g = ctx.createGain(), T = ctx.currentTime + at;
+    o.frequency.value = f; g.gain.value = .05; o.connect(g); g.connect(mix); o.start(T); o.stop(T + dur);
+  }
+
+  log('Phần 1 — nhận diện chung (chưa dạy chuông)');
+  var plan = [
+    [2, 'giọng trẻ nói/hát 1,5 s', function (t) { voice(t, 1.5, 320); }, false],
+    [4.5, 'giọng hát cao 1,5 s', function (t) { voice(t, 1.5, 520); }, false],
+    [7, 'vỗ tay 5 lần', function (t) { for (var k = 0; k < 5; k++) clap(t + k * .25); }, false],
+    [9.5, 'chuông cầm tay 1900 Hz', function (t) { handbell(t, 1900); }, true],
+    [13, 'chuông lắc', function (t) { jingle(t); }, true],
+    [16, 'tiếng rít đều 3 kHz 6 s', function (t) { whine(t, 6, 3000); }, 'once']
+  ];
+  plan.forEach(function (p) { p[2](p[0]); });
+  await new Promise(function (r) { setTimeout(r, 23000); });
+
+  var pass = 0;
+  plan.forEach(function (p) {
+    var hits = rings.filter(function (t) { return t >= p[0] && t < p[0] + 2.4; }).length;
+    var hitsWhine = rings.filter(function (t) { return t >= p[0] && t < p[0] + 6.5; }).length;
+    var ok = p[3] === true ? hits >= 1 : p[3] === 'once' ? hitsWhine <= 1 : hits === 0;
+    if (ok) pass++;
+    log((ok ? '[ĐẠT] ' : '[LỖI] ') + p[1] + ' — ' + (p[3] === 'once' ? hitsWhine + ' lần (cho phép ≤1)' : hits + ' lần, cần ' + (p[3] ? '≥1' : '0')));
+  });
+
+  log('\nPhần 2 — dạy chuông 1900 Hz rồi thử lại');
+  var lp = Bell.learn(3000);
+  handbell(0.3, 1900); handbell(1.4, 1900);
+  var r = await lp;
+  log('  kết quả dạy: ' + JSON.stringify(r));
+  rings = []; t0 = performance.now();
+  handbell(1.5, 1900);           // đúng chuông -> kích hoạt
+  handbell(5, 3300);             // chuông khác tần số -> bỏ qua
+  voice(8, 1.5, 520);            // giọng hát -> bỏ qua
+  await new Promise(function (r) { setTimeout(r, 10500); });
+  var a = rings.filter(function (t) { return t >= 1.5 && t < 4; }).length;
+  var b = rings.filter(function (t) { return t >= 5 && t < 7.5; }).length;
+  var c = rings.filter(function (t) { return t >= 8; }).length;
+  [[r.ok, 'dạy được chuông'], [a >= 1, 'đúng chuông đã dạy kích hoạt (' + a + ')'], [b === 0, 'chuông khác bị bỏ qua (' + b + ')'], [c === 0, 'giọng hát bị bỏ qua (' + c + ')']]
+    .forEach(function (x) { if (x[0]) pass++; log((x[0] ? '[ĐẠT] ' : '[LỖI] ') + x[1]); });
+  log('\nTỔNG: ' + pass + '/10 đạt');
+  window.__bellResult = pass;
+  try { localStorage.removeItem('bdyt.bell.profile'); } catch (e) {}
+  Bell.stop();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biệt Đội Yêu Tinh Chỉ Đường</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="snow"></div>
+
+  <!-- Mở đầu -->
+  <section id="scr-intro" class="screen">
+    <div class="hills"></div>
+    <div class="intro-deco" id="intro-deco"></div>
+    <div class="intro-title" id="intro-title">Biệt Đội Yêu Tinh<br>Chỉ Đường</div>
+    <div class="intro-sub">Dẫn xe trượt của ông Noel tới từng ngôi nhà!</div>
+    <div class="intro-art" id="intro-art"></div>
+    <button class="big-btn" id="btn-start">Bắt đầu</button>
+    <div class="hint-keys">Enter = bắt đầu · Ctrl+Shift+B = Phòng Bà Noel (giáo viên)</div>
+  </section>
+
+  <!-- Bản đồ Bắc Cực -->
+  <section id="scr-map" class="screen">
+    <div class="hills"></div>
+    <div class="map-title">Bản đồ Bắc Cực</div>
+    <div class="regions" id="regions"></div>
+  </section>
+
+  <!-- Màn chơi -->
+  <section id="scr-game" class="screen">
+    <header class="topbar">
+      <div class="lvl-badge"><span class="id" id="lvl-id">1-1</span><span id="lvl-name"></span></div>
+      <div class="elves" title="Số yêu tinh tối đa"><div class="ic" id="elves-ic"></div><span id="elves-n">3</span></div>
+      <div class="roles hidden" id="roles" title="Chế độ giơ biển: mỗi bạn một vai — giơ biển lên = thêm 1 lệnh"></div>
+      <div class="spacer"></div>
+      <div class="bell-ind hidden" id="bell-ind" title="Đang nghe chuông — rung chuông để chạy"><div class="ring" id="bell-ring"></div><div id="bell-ic" style="position:relative;width:100%;height:100%"></div></div>
+      <div class="mode-ind" id="mode-ind" title="K = đổi bàn phím / camera"><div id="mode-ic" style="width:100%;height:100%"></div><div class="dot" id="mode-dot"></div></div>
+      <button class="top-btn" id="btn-undo" title="Backspace = bỏ lệnh cuối">⌫</button>
+      <button class="top-btn" id="btn-reset" title="R = đặt lại xe">↺</button>
+      <button class="top-btn" id="btn-map" title="M = về bản đồ">⌂</button>
+    </header>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="bubble" id="bubble"></div>
+    <footer class="strip" id="strip">
+      <div class="strip-head" id="strip-head"></div>
+      <div class="strip-lock" id="strip-lock"></div>
+      <div class="strip-slots" id="slots"></div>
+      <div class="strip-dir" id="strip-dir"></div>
+    </footer>
+    <div class="overlay hidden" id="win">
+      <div class="win-card">
+        <div class="win-title">Giỏi quá!</div>
+        <div class="win-stars" id="win-stars"></div>
+        <div class="win-faces" id="win-faces"></div>
+        <div class="win-btns">
+          <button class="btn-retry" id="btn-retry" title="R">↺</button>
+          <button class="btn-map" id="btn-map2" title="M">⌂</button>
+          <button class="btn-next" id="btn-next" title="N">▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hiệu chỉnh camera (giáo viên) -->
+  <section id="scr-calib" class="screen">
+    <div class="calib-video-wrap" id="calib-wrap">
+      <video id="cam-video" autoplay muted playsinline></video>
+      <canvas id="calib-canvas" width="1280" height="720"></canvas>
+    </div>
+    <div class="calib-side">
+      <h2>Hiệu chỉnh camera</h2>
+      <div class="calib-note">Kéo chuột trên hình để vẽ <b>khung vùng đọc thẻ</b>. Hình hiển thị đã lật như gương — trái/phải đúng theo góc nhìn của các bé khi đứng đối diện TV.</div>
+      <label>Camera <select id="cam-select"></select></label>
+      <label>Đầu hàng (cây thông) <select id="calib-head"><option value="left">Bên trái các bé</option><option value="right">Bên phải các bé</option></select></label>
+      <label><input type="checkbox" id="cam-flip"> Camera đã tự lật gương (app điện thoại)</label>
+      <label>Độ phân giải xử lý <select id="cam-res"><option value="960">960 px (nhanh)</option><option value="1280">1280 px</option><option value="1920">1920 px (xa nhất)</option></select></label>
+      <button id="roi-reset">Đặt lại khung = toàn hình</button>
+      <div>Thẻ đang thấy:</div>
+      <div class="calib-found" id="calib-found"></div>
+      <div class="calib-note" id="calib-stats"></div>
+      <button class="primary" id="calib-done">Xong — về màn chơi</button>
+    </div>
+    <div class="calib-strip"><div class="strip" id="calib-strip-box"><div class="strip-slots" id="calib-slots"></div></div></div>
+  </section>
+
+  <!-- Phòng Bà Noel -->
+  <div class="panel hidden" id="panel">
+    <button class="small close" id="panel-close">✕ Đóng</button>
+    <h2>Phòng Bà Noel</h2>
+    <div class="row"><label>Chế độ nhập</label><select id="set-mode"><option value="keyboard">Bàn phím</option><option value="camera">Camera (thẻ ArUco)</option></select></div>
+    <div class="row"><label>Cách đọc thẻ bằng camera</label><select id="set-camstyle"><option value="row">Xếp hàng thẻ (đọc cả hàng)</option><option value="raise">Giơ biển — mỗi bạn một vai (giơ 1 lần = 1 lệnh)</option></select></div>
+    <div class="row"><label>Đầu hàng (cây thông)</label><select id="set-head"><option value="left">Bên trái các bé</option><option value="right">Bên phải các bé</option></select></div>
+    <div class="row"><label>Tốc độ xe</label><select id="set-speed"><option value="900">Chậm (0,9 giây/ô)</option><option value="600">Vừa (0,6 giây/ô)</option><option value="400">Nhanh (0,4 giây/ô)</option></select></div>
+    <div class="row"><label>Sao thưởng</label><select id="set-stars"><option value="1">Bật</option><option value="0">Tắt</option></select></div>
+    <div class="row"><label>Xem trước đường đi</label><select id="set-preview"><option value="0">Tắt</option><option value="1">Bật (đường chấm mờ)</option></select></div>
+    <div class="row"><label>Giọng đọc</label><select id="set-voice"><option value="1">Bật</option><option value="0">Tắt</option></select><span id="voice-note" style="font-size:22px;opacity:.7"></span></div>
+    <div class="row"><label>Rung chuông để chạy</label><select id="set-bell"><option value="0">Tắt</option><option value="1">Bật (dùng micro)</option></select><span id="bell-note" style="font-size:22px;opacity:.7"></span></div>
+    <div class="row"><label>Độ nhạy nghe chuông</label><input type="range" id="set-bell-sens" min="0" max="1" step="0.05"><div class="bell-meter"><div id="bell-meter-lv"></div><div id="bell-meter-sc"></div></div></div>
+    <div class="row"><label>Dạy chuông</label><button class="small" id="btn-bell-learn">Bấm rồi rung chuông 4 giây</button><button class="small" id="btn-bell-clear">Quên chuông</button><span id="bell-profile" style="font-size:22px;opacity:.7"></span></div>
+    <div class="row"><label>Âm lượng</label><input type="range" id="set-vol" min="0" max="1" step="0.05"></div>
+    <div class="row"><label>Nhạc nền</label><select id="set-music"><option value="1">Bật</option><option value="0">Tắt</option></select><input type="range" id="set-music-vol" min="0" max="1" step="0.05"><span id="music-note" style="font-size:22px;opacity:.7"></span></div>
+    <div class="row"><label>Hiệu ứng chuyển động</label><select id="set-motion"><option value="full">Đầy đủ</option><option value="calm">Nhẹ nhàng (không rung màn hình, ít chuyển động)</option></select></div>
+    <div class="row"><label>Camera</label><button class="small" id="btn-calib">Mở hiệu chỉnh camera</button></div>
+    <div class="row"><label>Màn chơi</label><button class="small" id="btn-import">Nhập file màn .json</button><button class="small" id="btn-export">Xuất màn đang chơi</button><input type="file" id="file-import" accept=".json,application/json" multiple class="hidden"></div>
+    <div class="row"><label>Tiến độ</label><button class="small" id="btn-progress">Xoá sao & tiến độ</button></div>
+    <div class="keys">
+      <div><b>← ↑ → ↓</b> thêm thẻ Tuần Lộc</div>
+      <div><b>O</b> thêm thẻ Ống Khói</div>
+      <div><b>Backspace</b> bỏ thẻ cuối</div>
+      <div><b>Delete</b> xoá cả hàng</div>
+      <div><b>Space</b> / rung chuông: khoá hàng & chạy</div>
+      <div><b>R</b> đặt lại xe</div>
+      <div><b>H</b> gợi ý</div>
+      <div><b>N</b> màn tiếp · <b>M</b> bản đồ</div>
+      <div><b>K</b> bàn phím ⇄ camera</div>
+      <div><b>V</b> xếp hàng ⇄ giơ biển (camera)</div>
+      <div><b>C</b> hiệu chỉnh camera</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script src="js/levels-data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/music.js"></script>
+<script src="js/aruco.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/bell.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
