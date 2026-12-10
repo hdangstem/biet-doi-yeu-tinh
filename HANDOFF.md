@@ -14,7 +14,7 @@ Lộ trình mục 10: **bước 1 và 2 đã có code**, bước 3–4 chưa là
 | Nhận diện ArUco tự viết + hàng thẻ trực tiếp, khoá khi chạy, khung vùng đọc, đầu hàng trái/phải, màn hiệu chỉnh | Xong | `tests/aruco-test.html` 8/8; luồng camera giả. **Chưa thử webcam thật** |
 | Trang in thẻ A4 (mã 15 cm, mặt sau biểu tượng to) | Xong | 5 mã trên trang in đọc lại đúng |
 | Asset: ảnh mẫu của chủ dự án đã cắt/bo góc; asset còn thiếu vẽ SVG cùng phong cách | Xong | `tests/assets-sheet.html` |
-| Rung chuông để chạy (micro, nhận diện chung + "Dạy chuông") | Xong | `tests/bell-test.html` 10/10 với âm tổng hợp. **Chưa thử micro/chuông thật** |
+| Rung chuông để chạy (micro, nhận diện chung + "Dạy chuông") | Xong | `tests/bell-test.html` 15/15 với âm tổng hợp (có phần "micro yếu kiểu TV"). Micro TV bắt kém → đã thêm nhánh so với nền riêng từng tần số, chọn micro (nên dùng micro webcam), số đo trực tiếp trong Phòng Bà Noel. **Chưa thử lại trên TV** |
 | Bản đồ Bắc Cực (bản rút gọn, vùng 3–5 khoá), Phòng Bà Noel (cài đặt, nhập/xuất JSON màn, xoá tiến độ) | Bản tối thiểu | chơi thử |
 | Asset nhân vật/vật phẩm PNG: gấu trắng, cáo, Bà Noel (SpriteCook), quà + sao (ảnh chủ dự án, tách nền), sao rỗng | Xong | chơi thử, `tests/assets-sheet.html` |
 | Hoạt hoạ: màn mở đầu có cảnh + chữ nảy; ô hiện lần lượt; cây/người tuyết đung đưa, khói ống khói, nhà đích phát sáng; xe nhún + bụi tuyết; quà bay vào ống khói, nhà nảy; đâm = rung bàn cờ + sao choáng; sao thắng ting từng cái; chế độ "Nhẹ nhàng" | Xong | chơi thử |

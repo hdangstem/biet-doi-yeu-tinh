@@ -122,7 +122,8 @@
     <div class="row"><label>Xem trước đường đi</label><select id="set-preview"><option value="0">Tắt</option><option value="1">Bật (đường chấm mờ)</option></select></div>
     <div class="row"><label>Giọng đọc</label><select id="set-voice"><option value="1">Bật</option><option value="0">Tắt</option></select><span id="voice-note" style="font-size:22px;opacity:.7"></span></div>
     <div class="row"><label>Rung chuông để chạy</label><select id="set-bell"><option value="0">Tắt</option><option value="1">Bật (dùng micro)</option></select><span id="bell-note" style="font-size:22px;opacity:.7"></span></div>
-    <div class="row"><label>Độ nhạy nghe chuông</label><input type="range" id="set-bell-sens" min="0" max="1" step="0.05"><div class="bell-meter"><div id="bell-meter-lv"></div><div id="bell-meter-sc"></div></div></div>
+    <div class="row"><label>Micro nghe chuông</label><select id="set-bell-mic"><option value="">Micro mặc định</option></select><span id="bell-diag" style="font-size:22px;opacity:.7"></span></div>
+    <div class="row"><label>Độ nhạy nghe chuông</label><input type="range" id="set-bell-sens" min="0" max="1" step="0.05"><span style="font-size:22px;opacity:.7">TV/micro xa: kéo sang phải</span><div class="bell-meter"><div id="bell-meter-lv"></div><div id="bell-meter-sc"></div></div></div>
     <div class="row"><label>Dạy chuông</label><button class="small" id="btn-bell-learn">Bấm rồi rung chuông 4 giây</button><button class="small" id="btn-bell-clear">Quên chuông</button><span id="bell-profile" style="font-size:22px;opacity:.7"></span></div>
     <div class="row"><label>Âm lượng</label><input type="range" id="set-vol" min="0" max="1" step="0.05"></div>
     <div class="row"><label>Nhạc nền</label><select id="set-music"><option value="1">Bật</option><option value="0">Tắt</option></select><input type="range" id="set-music-vol" min="0" max="1" step="0.05"><span id="music-note" style="font-size:22px;opacity:.7"></span></div>

@@ -897,6 +897,7 @@
       $('set-bell').value = settings.bell ? '1' : '0';
       $('set-bell-sens').value = Bell.getSensitivity();
       $('bell-note').textContent = settings.bell && !Bell.isListening() ? '(chưa mở được micro)' : '';
+      fillBellMics();
       $('bell-profile').textContent = Bell.hasProfile() ? 'Đã nhớ chuông: ' + Bell.profile().join(', ') + ' Hz' : 'Chưa dạy — đang dùng nhận diện chung';
     }
     $('voice-note').textContent = Voice.available() ? '' : '(máy chưa có giọng tiếng Việt — cài giọng "Vietnamese" trong Windows để bật)';
@@ -992,6 +993,9 @@
       if (!$('panel').classList.contains('hidden')) {
         $('bell-meter-lv').style.width = Math.round(m.level * 100) + '%';
         $('bell-meter-sc').style.width = Math.round(m.score * 100) + '%';
+        var ti = Bell.trackInfo();
+        $('bell-diag').textContent = (ti && ti.sampleRate ? Math.round(ti.sampleRate / 1000) + ' kHz · ' : '') +
+          (m.lift > 2 ? 'nghe ~' + m.peakHz + ' Hz, nhô ' + Math.round(m.lift) + '/' + Math.round(m.need) + ' dB' : 'yên lặng');
       }
     };
     ['keydown', 'pointerdown'].forEach(function (t) { document.addEventListener(t, function () { Bell.resume(); }); });
@@ -1005,6 +1009,20 @@
         .catch(function (e) { console.warn(e); toast('Không mở được micro'); settings.bell = false; saveSettings(); syncPanel(); updateMusic(); });
     } else { Bell.stop(); $('bell-ind').classList.add('hidden'); }
   }
+  function fillBellMics() {
+    var sel = $('set-bell-mic');
+    Bell.listDevices().then(function (ds) {
+      sel.innerHTML = '<option value="">Micro mặc định</option>' + ds.filter(function (d) { return d.deviceId && d.deviceId !== 'default'; }).map(function (d, i) {
+        return '<option value="' + d.deviceId + '">' + (d.label || ('Micro ' + (i + 1))).replace(/</g, '&lt;') + '</option>';
+      }).join('');
+      sel.value = Bell.getDevice();
+      if (sel.value !== Bell.getDevice()) sel.value = '';
+    }).catch(function () { /* bỏ qua */ });
+  }
+  $('set-bell-mic').onchange = function () {
+    Bell.setDevice(this.value).then(function () { syncPanel(); if (Bell.isListening()) toast('Đã đổi micro'); })
+      .catch(function () { toast('Không mở được micro này'); syncPanel(); });
+  };
   $('set-bell').onchange = function () { setBell(this.value === '1'); };
   $('set-bell-sens').oninput = function () { Bell.setSensitivity(+this.value); };
   $('btn-bell-learn').onclick = function () {
