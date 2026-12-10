@@ -898,7 +898,7 @@
       $('set-bell-sens').value = Bell.getSensitivity();
       $('bell-note').textContent = settings.bell && !Bell.isListening() ? '(chưa mở được micro)' : '';
       fillBellMics();
-      $('bell-profile').textContent = Bell.hasProfile() ? 'Đã nhớ chuông: ' + Bell.profile().join(', ') + ' Hz' : 'Chưa dạy — đang dùng nhận diện chung';
+      $('bell-profile').textContent = Bell.hasProfile() ? 'Đã nhớ chuông' + (Bell.hasFingerprint() ? ' (vân tay phổ)' : '') + ': ' + Bell.profile().join(', ') + ' Hz' : 'Chưa dạy — đang dùng nhận diện chung. Micro TV: nên dạy chuông';
     }
     $('voice-note').textContent = Voice.available() ? '' : '(máy chưa có giọng tiếng Việt — cài giọng "Vietnamese" trong Windows để bật)';
   }
@@ -995,7 +995,8 @@
         $('bell-meter-sc').style.width = Math.round(m.score * 100) + '%';
         var ti = Bell.trackInfo();
         $('bell-diag').textContent = (ti && ti.sampleRate ? Math.round(ti.sampleRate / 1000) + ' kHz · ' : '') +
-          (m.lift > 2 ? 'nghe ~' + m.peakHz + ' Hz, nhô ' + Math.round(m.lift) + '/' + Math.round(m.need) + ' dB' : 'yên lặng');
+          (m.match !== null ? 'giống chuông ' + Math.max(0, Math.round(m.match * 100)) + '% · nhô ' + m.matchLift.toFixed(1) + '/' + m.matchNeed.toFixed(1) + ' dB'
+            : m.lift > 2 ? 'nghe ~' + m.peakHz + ' Hz, nhô ' + Math.round(m.lift) + '/' + Math.round(m.need) + ' dB' : 'yên lặng');
       }
     };
     ['keydown', 'pointerdown'].forEach(function (t) { document.addEventListener(t, function () { Bell.resume(); }); });
@@ -1035,7 +1036,7 @@
     }).then(function (r) {
       btn.disabled = false; btn.textContent = 'Bấm rồi rung chuông 4 giây';
       musicHold = false; updateMusic();
-      toast(r.ok ? 'Đã nhớ tiếng chuông!' : 'Chưa nghe rõ chuông — rung to hơn, gần micro hơn');
+      toast(r.ok ? 'Đã nhớ tiếng chuông!' : 'Chưa nghe rõ chuông — lắc liên tục cả 4 giây, gần micro hơn');
       syncPanel();
     }).catch(function () { toast('Không mở được micro'); musicHold = false; updateMusic(); });
   };
